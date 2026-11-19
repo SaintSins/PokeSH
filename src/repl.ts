@@ -13,22 +13,29 @@ export function startREPL() {
 
   rl.prompt();
 
-  const commands: Record<string, CLICommand> = getCommands();
-
-  rl.on("line", (input) => {
-    if (input.length > 0) {
-      const cleaned_input: string[] = cleanInput(input);
-      if (cleaned_input[0] in commands) {
-        const cmd = commands[cleaned_input[0]];
-        cmd.callback(commands);
-      } else {
-        console.log("Unknown command");
+  rl.on("line", async (input) => {
+      const words: string[] = cleanInput(input);
+      if (words.length === 0) {
+        rl.prompt();
+        return;
       }
-      rl.prompt();
-    } else {
-      rl.prompt();
-      rl.close();
-    }
-  })
 
+      const commandName = words[0];
+      const commands: Record<string, CLICommand> = getCommands();
+      const cmd = commands[commandName];
+
+      if (!cmd) {
+        console.log (`\nUnknown command: "${commandName}". Type "help" for a list of commands.\n`);
+        rl.prompt();
+        return;
+      };
+
+      try {
+        cmd.callback(commands);
+      } catch (e) {
+      console.log(e);
+      }
+      
+      rl.prompt();
+  });
 }
