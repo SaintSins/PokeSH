@@ -1,7 +1,9 @@
-import { exit } from 'node:process'
-import type { CLICommand } from './command.js';
+import { exit } from 'node:process';
+import type { State } from './state.js';
 
-export function commandExit(commands: Record<string, CLICommand>): void {
+
+export function commandExit(state: State): void {
     console.log("\nClosing the PokeSH... Goodbye!");
+    state.readline.close();
     exit(0);
 }

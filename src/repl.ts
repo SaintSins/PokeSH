@@ -1,15 +1,16 @@
-import * as readline from 'node:readline'
-import { stdin as input, stdout as output } from 'node:process'
-import type { CLICommand } from './command.js'
-import { getCommands } from './commands.js'
+import { type State } from './state.js'
 
 export function cleanInput(input: string): string[] {
-  const cleaned_input: string[] = input.trim().toLowerCase().split(/\s+/);
-  return cleaned_input;
+  const trimmed = input.trim().toLowerCase();
+  if (!trimmed) {
+    return [];
+  }
+  return trimmed.split(/\s+/);
 }
 
-export function startREPL() {
-  const rl = readline.createInterface({ input, output, prompt: "PokeSH > " });
+export function startREPL(state: State) {
+  
+  const rl = state.readline;
 
   rl.prompt();
 
@@ -21,7 +22,7 @@ export function startREPL() {
       }
 
       const commandName = words[0];
-      const commands: Record<string, CLICommand> = getCommands();
+      const commands = state.commands;
       const cmd = commands[commandName];
 
       if (!cmd) {
@@ -31,7 +32,7 @@ export function startREPL() {
       };
 
       try {
-        cmd.callback(commands);
+        cmd.callback(state);
       } catch (e) {
       console.log(e);
       }
