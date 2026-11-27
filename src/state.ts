@@ -21,7 +21,7 @@ export type State = {
 export function initState(): State {
     const rl = createInterface ({ input, output, prompt: "PokeSH > " });
     const cmds = getCommands();
-    const pokeapi = new PokeAPI();
+    const pokeapi = new PokeAPI(300_000);
     return {
             readline: rl,
             commands: cmds,
