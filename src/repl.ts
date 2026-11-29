@@ -22,6 +22,7 @@ export function startREPL(state: State) {
       }
 
       const commandName = words[0];
+      const args = words.slice(1);
       const commands = state.commands;
       const cmd = commands[commandName];
 
@@ -32,9 +33,9 @@ export function startREPL(state: State) {
       };
 
       try {
-        await cmd.callback(state);
+        await cmd.callback(state, ...args);
       } catch (e) {
-      console.log(e);
+      console.log(`${e instanceof Error ? e.message : e}`);
       }
       
       rl.prompt();

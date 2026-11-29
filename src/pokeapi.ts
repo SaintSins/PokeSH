@@ -16,7 +16,7 @@ export class PokeAPI {
     }
     const response = await fetch(url);
     if (!response.ok) {
-      throw new Error (`${response.status} ${response.statusText}`)
+      throw new Error (`${response.status} ${response.statusText}`);
     }
     const locations: ShallowLocations = await response.json();
     this.#cache.add(url,locations);
@@ -28,7 +28,22 @@ export class PokeAPI {
   }
 
   async fetchLocation(locationName: string): Promise<Location> {
-    throw new Error ("not implemented");
+    const url = `${PokeAPI.baseURL}/location-area/${locationName}`;
+    const cached = this.#cache.get<Location>(url);
+    if (cached) {
+      return cached;
+    }
+    const response = await fetch(url);
+    if (!response.ok) {
+      if (response.status === 404) {
+        throw new Error (`\nLocation area ${locationName} not found.\n`)
+      }
+      const statusDetail = response.statusText ? `${response.statusText}` : "";
+      throw new Error (`\nFailed to fetch location. (${response.status}${statusDetail})\n`);
+    }
+    const locationDetails: Location = await response.json();
+    this.#cache.add(url, locationDetails);
+    return locationDetails;
   }
 }
 
@@ -40,4 +55,6 @@ export type ShallowLocations = {
 };
 
 export type Location = {
+  name: string,
+  pokemon_encounters: {pokemon: { name: string, url: string}}[]
 };
