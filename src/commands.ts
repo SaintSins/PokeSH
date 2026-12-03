@@ -6,6 +6,7 @@ import { commandExplore } from "./command_explore.js";
 import { commandCatch } from "./command_catch.js";
 import { commandInspect } from "./command_inspect.js";
 import type { CLICommand } from './state.js';
+import { commandCollection } from "./command_collection.js";
 
 export function getCommands(): Record<string, CLICommand> {
   return {
@@ -43,6 +44,11 @@ export function getCommands(): Record<string, CLICommand> {
       name: "inspect",
       description: "Inspects the Pokemon.",
       callback: commandInspect
+    },
+    collection : {
+      name: "collection",
+      description: "Lists all the caught Pokemon in your collection.",
+      callback: commandCollection
     }
   };
 }
